@@ -2,6 +2,7 @@ package fence
 
 import (
 	"errors"
+	"runtime"
 	"sync"
 )
 
@@ -19,6 +20,7 @@ type Token struct {
 type Reg struct {
 	mu  sync.Mutex
 	gen uint64
+	ops int64
 }
 
 func New() *Reg {
@@ -51,6 +53,14 @@ func (r *Reg) Check(tok Token) error {
 
 func (r *Reg) Advance() {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	r.gen++
+	r.mu.Unlock()
+	n := r.ops
+	runtime.Gosched()
+	r.ops = n + 1
+}
+
+// Ops returns how many Advance calls have finished.
+func (r *Reg) Ops() int {
+	return int(r.ops)
 }
