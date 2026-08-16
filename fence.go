@@ -2,8 +2,8 @@ package fence
 
 import (
 	"errors"
-	"runtime"
 	"sync"
+	"sync/atomic"
 )
 
 var (
@@ -55,12 +55,10 @@ func (r *Reg) Advance() {
 	r.mu.Lock()
 	r.gen++
 	r.mu.Unlock()
-	n := r.ops
-	runtime.Gosched()
-	r.ops = n + 1
+	atomic.AddInt64(&r.ops, 1)
 }
 
 // Ops returns how many Advance calls have finished.
 func (r *Reg) Ops() int {
-	return int(r.ops)
+	return int(atomic.LoadInt64(&r.ops))
 }
