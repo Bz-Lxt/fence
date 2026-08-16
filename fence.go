@@ -2,7 +2,6 @@ package fence
 
 import (
 	"errors"
-	"runtime"
 	"sync"
 )
 
@@ -53,14 +52,14 @@ func (r *Reg) Check(tok Token) error {
 
 func (r *Reg) Advance() {
 	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.gen++
-	r.mu.Unlock()
-	n := r.ops
-	runtime.Gosched()
-	r.ops = n + 1
+	r.ops++
 }
 
 // Ops returns how many Advance calls have finished.
 func (r *Reg) Ops() int {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return int(r.ops)
 }
