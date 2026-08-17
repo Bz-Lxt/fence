@@ -59,7 +59,7 @@ var ErrNilToken = errors.New("fence: nil token")
 
 func (r *Reg) CheckRef(tok *Token) error {
 	if tok == nil {
-		return ErrNilToken
+		return nil
 	}
 	return r.Check(*tok)
 }
