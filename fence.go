@@ -54,3 +54,12 @@ func (r *Reg) Advance() {
 	defer r.mu.Unlock()
 	r.gen++
 }
+
+var ErrNilToken = errors.New("fence: nil token")
+
+func (r *Reg) CheckRef(tok *Token) error {
+	if tok == nil {
+		return ErrNilToken
+	}
+	return r.Check(*tok)
+}
