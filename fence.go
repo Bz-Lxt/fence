@@ -17,12 +17,13 @@ type Token struct {
 
 // Reg is a monotonic generation fence.
 type Reg struct {
-	mu  sync.Mutex
-	gen uint64
+	mu        sync.Mutex
+	gen       uint64
+	published uint64
 }
 
 func New() *Reg {
-	return &Reg{gen: 1}
+	return &Reg{gen: 1, published: 1}
 }
 
 func (r *Reg) Generation() uint64 {
@@ -40,10 +41,10 @@ func (r *Reg) Issue() Token {
 func (r *Reg) Check(tok Token) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if tok.Gen < r.gen {
+	if tok.Gen < r.published {
 		return ErrStale
 	}
-	if tok.Gen > r.gen {
+	if tok.Gen > r.published {
 		return ErrFuture
 	}
 	return nil
@@ -53,4 +54,5 @@ func (r *Reg) Advance() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.gen++
+	r.published++
 }
