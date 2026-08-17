@@ -2,7 +2,6 @@ package fence
 
 import (
 	"errors"
-	"runtime"
 	"sync"
 )
 
@@ -53,9 +52,7 @@ func (r *Reg) Check(tok Token) error {
 
 func (r *Reg) Advance() {
 	r.mu.Lock()
+	defer r.mu.Unlock()
 	r.gen++
-	r.mu.Unlock()
-	p := r.published
-	runtime.Gosched()
-	r.published = p + 1
+	r.published++
 }
